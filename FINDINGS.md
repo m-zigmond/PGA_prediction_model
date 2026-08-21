@@ -98,13 +98,13 @@ I re-built everything around predicting **top-10 finish** instead of made-cut �
 
 Then I ran the real test: backtesting against all 7 actual BMW Championships, training each year only on data from *before* that tournament, so nothing "sees the future."
 
-![Bar chart of AUC by year for the 7 real BMW Championship backtests, 2020 highlighted as an outlier](charts/03_bmw_backtest.png)
+![Bar chart of AUC by year for the 7 real BMW Championship backtests, 2020 highlighted as an outlier](images/03_bmw_backtest.png)
 
 Mean AUC across all 7 real editions: **0.70**. 2020 stands out as the weak year (0.52, barely better than a coin flip) — I'd guess that's tied to the COVID-disrupted 2020 season, which lines up with 2021 being an odd year out earlier in this project's general cross-validation too, though I didn't chase that connection further than noting it. Every other year from 2017 on is solidly above 0.75.
 
 Here's what actually ended up mattering most to the final model:
 
-![Feature importance chart for the final top-10 model](charts/02_feature_importance.png)
+![Feature importance chart for the final top-10 model](images/02_feature_importance.png)
 
 Made-cut rate and top-10 rate (basically, "has this player been playing well lately") dominate, which makes sense. But the course-fit feature I built from scratch — how a player has historically performed specifically on long, tough courses — lands 3rd, ahead of every raw stroke-gained stat except recent driving. That's the part of this project I'm proudest of: it's not a stat that came with the dataset, it's something I had to design and build myself, and it earned its spot.
 
@@ -122,7 +122,7 @@ So I pulled the real field (all 50 players, official FedEx Cup standings) live, 
 
 With all that on the table, here's what the model actually said:
 
-![Bar chart of the model's top 15 picks for the 2026 BMW Championship](charts/04_2026_field_predictions.png)
+![Bar chart of the model's top 15 picks for the 2026 BMW Championship](images/04_2026_field_predictions.png)
 
 Scottie Scheffler comes out clearly on top (46.5% predicted chance of a top-10 finish), which isn't exactly a bold call given how dominant his season's been, but it's a good sanity check that the model isn't producing nonsense. Cameron Young, Rory McIlroy, and Collin Morikawa round out the top 4.
 
@@ -138,7 +138,7 @@ Once the top-10 model was working, I circled back and tested the remaining ideas
 
 **Ensembling glm + XGBoost.** Averaging the two models' predictions came in at 0.7008 — worse than glm alone. Ensembling only helps when the two models are making *different* kinds of mistakes; here, they were similar enough that averaging just diluted the better one.
 
-![Bar chart comparing final model AUC across XGBoost, interactions, glm, LASSO, and ensemble](charts/05_final_model_comparison.png)
+![Bar chart comparing final model AUC across XGBoost, interactions, glm, LASSO, and ensemble](images/05_final_model_comparison.png)
 
 The real finding buried in all three of these tests: **plain logistic regression (0.7022 AUC) quietly beat every version of XGBoost I built** for the top-10 target, same as it basically tied XGBoost back on the made-cut target at the very start of this project. That's twice now that the "simpler" model held its own against the "fancier" one. I don't think that means XGBoost is bad — it just means, for a dataset and feature set this size, a well-built linear model is a completely legitimate answer, not a fallback.
 
@@ -148,7 +148,7 @@ The real finding buried in all three of these tests: **plain logistic regression
 
 Since plain logistic regression beat XGBoost in the model comparison above, I went back and scored the real 2026 field a second time with `glm` instead, using the exact same inputs (real current-season stats, real course-fit history, FedEx-standing proxy for the two missing rate features).
 
-![Scatter plot comparing glm and XGBoost predicted probabilities for the 2026 field, most points near the diagonal](charts/06_glm_vs_xgboost.png)
+![Scatter plot comparing glm and XGBoost predicted probabilities for the 2026 field, most points near the diagonal](images/06_glm_vs_xgboost.png)
 
 The two models agree almost completely on the overall shape of the field — a 0.97 rank correlation across all 50 players, and the same six names (Scheffler, Cameron Young, McIlroy, Morikawa, Schauffele, Fleetwood) occupy the top 6 spots either way. But they don't agree on **who's #1**: XGBoost has Scottie Scheffler clearly on top (46.5%), while glm actually puts **Cameron Young** first (32.9%) with Scheffler 2nd (29.9%). Neither model is "wrong" here — they're reading the same inputs slightly differently, and honestly I don't think there's a clean way to say which one's right without waiting to see what actually happens this week. I'm including both versions (`bmw_2026_predictions.csv` for XGBoost, `bmw_2026_predictions_glm.csv` for glm) rather than picking one and pretending the other didn't exist.
 
