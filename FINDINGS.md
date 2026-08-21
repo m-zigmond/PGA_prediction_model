@@ -43,7 +43,7 @@ Two quick improvements before the bigger stuff:
 
 I ran a random search over XGBoost's hyperparameters — 20 different combinations of tree depth, learning rate, and a few others — but I made sure to only tune against cross-validation, never touching the actual holdout test set until the very end, so I couldn't accidentally cheat my way to a better number.
 
-![Chart showing AUC barely moving across tuning stages, then jumping when the target variable changed](01_project_journey.png)
+![Chart showing AUC barely moving across tuning stages, then jumping when the target variable changed](/images/01_project_journey.png)
 
 Tuning nudged AUC from 0.611 to 0.615 — a real improvement, just a small one. That gap between "the model I built" and "the target I picked" (the huge jump on the right of that chart) is basically the whole plot twist of this project, which I'll get to.
 
